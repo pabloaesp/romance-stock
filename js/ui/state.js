@@ -1,6 +1,6 @@
 // Estado compartido de la UI en memoria (carrito, escaneos recientes, impresora, ajustes).
 
-export const APP_VERSION = '0.1.1';
+export const APP_VERSION = '0.2.0';
 import { cartAdd } from '../logic.js';
 
 function emitter() {

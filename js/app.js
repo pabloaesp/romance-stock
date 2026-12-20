@@ -67,6 +67,7 @@ async function route() {
   currentCleanup = null;
   currentScanHandler = null;
   currentPath = path;
+  updateScanbar(path);
 
   document.querySelectorAll('.nav-btn').forEach((a) => {
     a.classList.toggle('active', a.dataset.nav === match.nav);
@@ -152,6 +153,27 @@ async function processScan(raw, info) {
 }
 
 export function currentRoute() { return currentPath; }
+
+// ---------------------------------------------------------------- Barra de escaneo global
+// Visible en todas las pantallas salvo Escanear (tiene su propio campo) y alta/edición
+// (tiene el campo Código de barras del formulario).
+const scanbar = document.getElementById('scanbar');
+const scanbarInput = document.getElementById('scanbar-code');
+
+function updateScanbar(path) {
+  const hide = path === '/scan' || path === '/product/new' || /^\/product\/[^/]+\/edit$/.test(path);
+  scanbar.hidden = hide;
+  if (hide && document.activeElement === scanbarInput) scanbarInput.blur();
+}
+
+scanbar.addEventListener('submit', (e) => {
+  e.preventDefault();
+  const value = scanbarInput.value;
+  if (!value.trim()) { scanbarInput.focus(); return; }
+  scanbarInput.value = '';
+  scanbarInput.blur();
+  handleScan(value, { terminator: 'manual', durationMs: 0 });
+});
 
 // ---------------------------------------------------------------- Nav: carrito e impresora
 function updateCartBadge(cart) {

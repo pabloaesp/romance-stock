@@ -1,10 +1,10 @@
 // Venta: carrito, total, confirmar → movimientos → imprimir comprobante.
 import { cartSetQty, cartTotal, formatMoney, saleMovements } from '../../logic.js';
 import { addMovements, getStockMap, getStock } from '../../db.js';
-import { buildReceipt } from '../../escpos.js';
 import { esc, toast, modal, feedback, variantText, confirmModal } from '../dom.js';
-import { getCart, setCart, addToCart, getPaperWidth } from '../state.js';
-import { printBytes } from '../print.js';
+import { getCart, setCart, addToCart, getLastSale, setLastSale } from '../state.js';
+import { ensurePrinter } from '../print.js';
+import { printSale } from '../receipt.js';
 
 export async function render(main, ctx) {
   let stockMap = new Map();
@@ -15,6 +15,7 @@ export async function render(main, ctx) {
     <section class="screen">
       <header class="screen-head">
         <h1>Venta</h1>
+        <button type="button" class="btn" data-action="reprint" ${getLastSale() ? '' : 'hidden'}>Reimprimir último comprobante</button>
         <button type="button" class="btn btn-ghost" data-action="clear">Vaciar carrito</button>
       </header>
       <div class="sale-layout">
@@ -34,6 +35,7 @@ export async function render(main, ctx) {
   const unitsEl = main.querySelector('#units');
   const warnEl = main.querySelector('#sale-warn');
   const confirmBtn = main.querySelector('[data-action="confirm"]');
+  const reprintBtn = main.querySelector('[data-action="reprint"]');
   let busy = false;
 
   const stockOf = (id) => (stockMap.has(id) ? stockMap.get(id) : 0);
@@ -102,48 +104,65 @@ export async function render(main, ctx) {
     return true;
   });
 
+  // Orden seguro: primero se decide imprimir y se verifica la impresora; recién después se
+  // registra la venta y se vacía el carrito. Si la impresora no conecta, el carrito queda intacto.
   async function confirmSale() {
+    if (busy) return;
     const cart = getCart();
     if (!cart.length) { toast('El carrito está vacío', { type: 'warn' }); return; }
-    if (busy) return;
     busy = true;
     confirmBtn.disabled = true;
     try {
-      const saleId = crypto.randomUUID();
-      const timestamp = Date.now();
-      await addMovements(saleMovements(cart, saleId, timestamp));
-      const snapshot = cart.slice();
-      const total = cartTotal(snapshot);
-      setCart([]);
-      try { stockMap = await getStockMap(); } catch { /* noop */ }
-      busy = false;
-      if (ctx.isActive()) renderCart();
-      feedback('ok');
-      const wantPrint = await modal({
-        title: 'Venta registrada',
-        body: `<p>Total cobrado: <strong>${esc(formatMoney(total))}</strong></p><p>¿Imprimir comprobante?</p>`,
+      const total = cartTotal(cart);
+      const choice = await modal({
+        title: 'Confirmar venta',
+        body: `<p>Total a cobrar: <strong>${esc(formatMoney(total))}</strong></p>`,
         actions: [
-          { label: 'No, gracias', value: false, kind: 'ghost' },
-          { label: 'Imprimir', value: true, kind: 'primary' }
+          { label: 'Cancelar', value: null, kind: 'ghost' },
+          { label: 'Registrar sin imprimir', value: 'noprint' },
+          { label: 'Imprimir y registrar', value: 'print', kind: 'primary' }
         ]
       });
-      if (wantPrint) {
-        await printBytes(() => buildReceipt({
-          lines: snapshot.map((l) => ({ name: l.name, size: l.size, color: l.color, qty: l.qty, unitPrice: l.unitPrice })),
-          total,
-          saleId,
-          date: new Date(timestamp),
-          paperWidth: getPaperWidth()
-        }), 'Comprobante enviado a la impresora');
+      if (!choice) return;
+      if (choice === 'print' && !(await ensurePrinter())) {
+        feedback('warn');
+        toast('La venta no se registró: la impresora no está conectada. El carrito quedó guardado.', { type: 'warn', timeout: 8000 });
+        return;
+      }
+
+      const snapshot = getCart().slice();
+      const sale = {
+        saleId: crypto.randomUUID(),
+        timestamp: Date.now(),
+        lines: snapshot,
+        total: cartTotal(snapshot)
+      };
+      await addMovements(saleMovements(snapshot, sale.saleId, sale.timestamp));
+      setLastSale(sale);
+      setCart([]);
+      try { stockMap = await getStockMap(); } catch { /* noop */ }
+      feedback('ok');
+      toast(`Venta registrada: ${formatMoney(sale.total)}`, { type: 'ok' });
+      if (ctx.isActive()) { renderCart(); reprintBtn.hidden = false; }
+
+      if (choice === 'print') {
+        const ok = await printSale(sale);
+        if (!ok) toast('La venta quedó registrada. Podés usar "Reimprimir último comprobante".', { type: 'warn', timeout: 8000 });
       }
     } catch (e) {
       console.error(e);
       feedback('error');
-      toast(`No se pudo registrar la venta: ${(e && e.message) || e}`, { type: 'error' });
+      toast(`No se pudo registrar la venta: ${(e && e.message) || e}. El carrito quedó guardado.`, { type: 'error' });
     } finally {
       busy = false;
       if (ctx.isActive()) renderCart();
     }
+  }
+
+  async function reprintLast() {
+    const sale = getLastSale();
+    if (!sale) { toast('No hay ventas para reimprimir', { type: 'warn' }); return; }
+    await printSale(sale, 'Comprobante reimpreso');
   }
 
   main.addEventListener('click', async (e) => {
@@ -164,6 +183,7 @@ export async function render(main, ctx) {
         renderCart();
       }
     } else if (action === 'confirm') confirmSale();
+    else if (action === 'reprint') reprintLast();
   });
 
   renderCart();

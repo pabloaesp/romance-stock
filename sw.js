@@ -1,5 +1,5 @@
 /* Romance Stock — service worker (cache-first app shell). */
-const VERSION = 'v0.2.2';
+const VERSION = 'v0.2.3';
 const CACHE = `romance-stock-${VERSION}`;
 
 // Mantener sincronizado con los archivos reales de la app (rutas relativas al scope).
@@ -18,6 +18,7 @@ const APP_FILES = [
   'js/ui/dom.js',
   'js/ui/state.js',
   'js/ui/print.js',
+  'js/ui/receipt.js',
   'js/ui/scanner-codes.js',
   'js/ui/screens/scan.js',
   'js/ui/screens/sale.js',

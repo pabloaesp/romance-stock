@@ -1,7 +1,8 @@
 // Historial de movimientos con nombre de producto y filtro por tipo.
 import { formatMoney } from '../../logic.js';
 import { listMovements, listProducts } from '../../db.js';
-import { esc, fmtDate, fmtQty, variantText, MOVEMENT_LABEL, initialShown, LIST_PAGE } from '../dom.js';
+import { esc, fmtDate, fmtQty, variantText, MOVEMENT_LABEL, initialShown, LIST_PAGE, toast } from '../dom.js';
+import { loadSale, printSale } from '../receipt.js';
 
 const FETCH_STEP = 500;
 let lastType = 'all';
@@ -64,7 +65,7 @@ export async function render(main, ctx) {
             <td><span class="badge badge-${esc(m.type)}">${esc(MOVEMENT_LABEL[m.type] || m.type)}</span></td>
             <td class="num"><span class="${m.qty > 0 ? 'qty-pos' : 'qty-neg'}">${esc(fmtQty(m.qty))}</span></td>
             <td class="num">${m.type === 'sale' ? esc(formatMoney(m.unitPrice)) : ''}</td>
-            <td>${esc(m.note)}</td>
+            <td>${esc(m.note)}${m.type === 'sale' && m.saleId ? ` <button type="button" class="btn btn-sm" data-reprint="${esc(m.saleId)}">Reimprimir</button>` : ''}</td>
           </tr>`;
         }).join('')
       : '<tr><td colspan="6" class="empty">No hay movimientos.</td></tr>';
@@ -83,6 +84,13 @@ export async function render(main, ctx) {
     if (e.target.closest('[data-action="more"]')) {
       if (shown < filtered.length) { shown = Math.min(filtered.length, shown + LIST_PAGE); paint(); }
       else if (all.length >= limit) { limit += FETCH_STEP; shown += LIST_PAGE; await load(); }
+      return;
+    }
+    const rp = e.target.closest('[data-reprint]');
+    if (rp) {
+      const sale = await loadSale(rp.dataset.reprint);
+      if (!sale) { toast('No se encontró la venta', { type: 'error' }); return; }
+      await printSale(sale, 'Comprobante reimpreso');
       return;
     }
     const tr = e.target.closest('tr[data-href]');

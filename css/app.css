@@ -356,3 +356,4 @@ a { color: var(--primary); }
 .scancode-inline svg { width: 440px; height: auto; }
 /* Versión chica junto a los títulos (≈ 2,2 px por módulo); la de Ajustes queda grande. */
 .scancode-inline svg { width: 440px; height: auto; }
+.btn-sm { min-height: 44px; min-width: 44px; padding: 0 14px; font-size: var(--fs-sm); }

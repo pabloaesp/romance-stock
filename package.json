@@ -1,0 +1,11 @@
+{
+  "name": "romance-stock",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "PWA de control de stock para Romance (tablet Samsung, escáner y impresora Bluetooth)",
+  "scripts": {
+    "test": "node --test tests/",
+    "serve": "npx --yes http-server -c-1 -p 8080 ."
+  }
+}

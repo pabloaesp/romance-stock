@@ -1,6 +1,7 @@
 // Inicio: "Escaneá un producto" + código manual + últimos escaneos.
 import { esc, fmtTime } from '../dom.js';
 import { getRecentScans } from '../state.js';
+import { getProductByBarcode } from '../../db.js';
 
 export async function render(main, ctx) {
   main.innerHTML = `
@@ -33,7 +34,14 @@ export async function render(main, ctx) {
   });
 
   const list = main.querySelector('#recent');
-  const recent = getRecentScans();
+  // El historial guarda una foto del momento del escaneo; se vuelve a consultar la base
+  // para reflejar prendas registradas, renombradas o eliminadas después.
+  const recent = await Promise.all(getRecentScans().map(async (r) => {
+    try {
+      const p = await getProductByBarcode(r.code);
+      return { ...r, productId: p ? p.id : null, name: p ? p.name : null };
+    } catch { return r; }
+  }));
   list.innerHTML = recent.length
     ? recent.map((r) => `
         <li data-code="${esc(r.code)}" data-id="${esc(r.productId || '')}">

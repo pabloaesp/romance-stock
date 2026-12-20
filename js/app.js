@@ -94,6 +94,8 @@ async function route() {
     const cleanup = await match.mod.render(view, ctx);
     if (seq !== renderSeq) { if (typeof cleanup === 'function') cleanup(); return; }
     currentCleanup = typeof cleanup === 'function' ? cleanup : null;
+    // Si la pantalla no eligió otro campo (p. ej. Nombre en un alta con código), foco al código.
+    if (!isEditing() || document.activeElement === scanbarInput) focusScanField();
   } catch (e) {
     console.error(e);
     if (seq === renderSeq) {
@@ -169,10 +171,61 @@ function updateScanbar(path) {
 scanbar.addEventListener('submit', (e) => {
   e.preventDefault();
   const value = scanbarInput.value;
-  if (!value.trim()) { scanbarInput.focus(); return; }
   scanbarInput.value = '';
-  scanbarInput.blur();
+  if (!value.trim()) { focusScanField(); return; }
   handleScan(value, { terminator: 'manual', durationMs: 0 });
+});
+
+// ---------------------------------------------------------------- Foco en el campo de código
+// En la tablet el escáner (teclado Bluetooth) solo escribe de forma confiable en un campo
+// enfocado. El foco vive en el campo de código de la pantalla (o en la barra global) con
+// inputmode="none" para que no aparezca el teclado en pantalla; al tocarlo, se muestra.
+const EDITABLE = 'input:not([type=button]):not([type=submit]):not([type=checkbox]):not([type=radio]), textarea, select, [contenteditable="true"]';
+
+function scanTarget() {
+  const own = main.querySelector('input[data-scan="true"]');
+  if (own && own.offsetParent !== null) return own;
+  if (!scanbar.hidden) return scanbarInput;
+  return null;
+}
+
+function isEditing() {
+  const a = document.activeElement;
+  return !!(a && a !== document.body && a.matches && a.matches(EDITABLE));
+}
+
+export function focusScanField() {
+  if (isModalOpen()) return;
+  const el = scanTarget();
+  if (!el || document.activeElement === el) return;
+  el.setAttribute('inputmode', 'none');
+  try { el.focus({ preventScroll: true }); } catch { /* noop */ }
+}
+
+// Tocar un campo de código = querer escribir a mano: mostrar el teclado.
+document.addEventListener('pointerdown', (e) => {
+  const el = e.target.closest && e.target.closest('input[data-scan="true"]');
+  if (!el || el.getAttribute('inputmode') !== 'none') return;
+  const wasFocused = document.activeElement === el;
+  if (wasFocused) el.blur(); // antes de cambiar el modo: el focusout lo vuelve a 'none'
+  el.setAttribute('inputmode', 'text');
+  if (wasFocused) setTimeout(() => el.focus(), 0);
+}, true);
+
+// Al salir de un campo de código vuelve al modo sin teclado, para que cualquier
+// re-enfoque posterior (cierre de un diálogo, cambio de pantalla) no abra el teclado.
+document.addEventListener('focusout', (e) => {
+  const el = e.target;
+  if (el && el.matches && el.matches('input[data-scan="true"]')) el.setAttribute('inputmode', 'none');
+}, true);
+
+// Después de tocar algo que no es un campo (botón, fila, fondo), el foco vuelve al código.
+document.addEventListener('pointerup', () => {
+  setTimeout(() => { if (!isEditing()) focusScanField(); }, 0);
+}, true);
+
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && !isEditing()) focusScanField();
 });
 
 // ---------------------------------------------------------------- Nav: carrito e impresora

@@ -29,7 +29,6 @@ export async function render(main, ctx) {
     const value = input.value;
     if (!value.trim()) { input.focus(); return; }
     input.value = '';
-    input.blur();
     ctx.scan(value, { terminator: 'manual', durationMs: 0 });
   });
 

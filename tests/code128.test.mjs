@@ -28,3 +28,13 @@ test('SVG con fondo blanco y escapa el título', () => {
   assert.match(svg, /fill="#fff"/);
   assert.ok(!svg.includes('<x>'));
 });
+
+test('pantallas: código "Apagar escáner" junto al título y solo ese en Ajustes', async () => {
+  const { scannerOffHtml, scannerCodesCardHtml, SCANNER_CODES } = await import('../js/ui/scanner-codes.js');
+  assert.equal(SCANNER_CODES.shutdown.text, '%%SpecCode38');
+  assert.equal((scannerOffHtml().match(/<svg /g) || []).length, 1);
+  assert.match(scannerOffHtml(), /scancode-inline/);
+  const card = scannerCodesCardHtml();
+  assert.equal((card.match(/<svg /g) || []).length, 1);
+  assert.match(card, /Apagar escáner/);
+});

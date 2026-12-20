@@ -19,25 +19,15 @@ export function scannerOffHtml() {
     </figure>`;
 }
 
-/** Tarjeta con todos los códigos útiles (pantalla Ajustes). */
+/** Tarjeta de Ajustes: solo el código "Apagar escáner", en tamaño grande. */
 export function scannerCodesCardHtml() {
-  const item = (key, hint) => {
-    const c = SCANNER_CODES[key];
-    return `
+  const c = SCANNER_CODES.shutdown;
+  return `
+    <div class="card">
+      <h2>Apagar escáner</h2>
+      <p class="muted">Escaneá este código para apagar el escáner y usar el teclado de la tablet. Si no lo lee, subí el brillo.</p>
       <figure class="scancode">
         ${code128Svg(c.text, { module: 3, height: 72, title: c.label })}
-        <figcaption><strong>${c.label}</strong>${hint ? `<span class="muted"> · ${hint}</span>` : ''}</figcaption>
-      </figure>`;
-  };
-  return `
-    <div class="card card-wide">
-      <h2>Códigos del escáner</h2>
-      <p class="muted">Apuntá el escáner a la pantalla. Subí el brillo si no lo lee.</p>
-      <div class="scancode-grid">
-        ${item('shutdown', 'para usar el teclado de la tablet')}
-        ${item('keyboard', 'pensado para iOS; probá si en Android muestra el teclado sin apagar el escáner')}
-        ${item('battery')}
-        ${item('hid', 'modo teclado, el que usa la app')}
-      </div>
+      </figure>
     </div>`;
 }

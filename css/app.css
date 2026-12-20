@@ -352,3 +352,7 @@ a { color: var(--primary); }
 .scancode-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 .card-wide { grid-column: 1 / -1; }
 .scancode svg { max-width: none; }
+/* Versión chica junto a los títulos (≈ 2,2 px por módulo; la de Ajustes queda grande). */
+.scancode-inline svg { width: 440px; height: auto; }
+/* Versión chica junto a los títulos (≈ 2,2 px por módulo); la de Ajustes queda grande. */
+.scancode-inline svg { width: 440px; height: auto; }

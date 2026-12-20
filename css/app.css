@@ -341,3 +341,14 @@ a { color: var(--primary); }
 @media (prefers-reduced-motion: reduce) {
   .flash { transition: none; }
 }
+
+/* ---------- Códigos del escáner ---------- */
+.scancode { margin: 0; display: inline-flex; flex-direction: column; align-items: center; gap: 4px; }
+.scancode svg { display: block; max-width: 100%; height: auto; border-radius: 6px; box-shadow: 0 0 0 1px var(--border); }
+.scancode figcaption { font-size: var(--fs-sm); text-align: center; }
+.scancode-inline { background: #fff; padding: 6px 8px 4px; border-radius: var(--radius-sm); border: 1px solid var(--border); }
+.scancode-inline svg { box-shadow: none; }
+.scancode-inline figcaption { font-weight: 700; color: var(--text); }
+.scancode-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.card-wide { grid-column: 1 / -1; }
+.scancode svg { max-width: none; }

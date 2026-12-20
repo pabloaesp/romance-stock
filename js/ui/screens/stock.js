@@ -5,6 +5,7 @@ import { buildStockReport } from '../../escpos.js';
 import { esc, fold, initialShown, LIST_PAGE } from '../dom.js';
 import { getPaperWidth } from '../state.js';
 import { printBytes } from '../print.js';
+import { scannerOffHtml } from '../scanner-codes.js';
 
 let lastQuery = '';
 let lastLowOnly = false;
@@ -24,6 +25,7 @@ export async function render(main, ctx) {
     <section class="screen">
       <header class="screen-head">
         <h1>Stock</h1>
+        ${scannerOffHtml()}
         <button type="button" class="btn btn-primary btn-lg" data-action="print">Imprimir reporte</button>
       </header>
       <div class="stats">

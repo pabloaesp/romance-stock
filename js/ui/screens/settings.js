@@ -4,6 +4,7 @@ import { buildTestPage } from '../../escpos.js';
 import { onRawKey } from '../../scanner.js';
 import { exportAll, importAll } from '../../db.js';
 import { esc, toast, confirmModal, feedback, fmtDate, fmtTime } from '../dom.js';
+import { scannerCodesCardHtml } from '../scanner-codes.js';
 import {
   APP_VERSION, getPrinterStatus, onPrinterStatus, getPaperWidth, setPaperWidth,
   getLastScan, onLastScan, setCart
@@ -19,6 +20,7 @@ export async function render(main, ctx) {
     <section class="screen">
       <header class="screen-head"><h1>Ajustes</h1></header>
       <div class="settings-grid">
+        ${scannerCodesCardHtml()}
         <div class="card">
           <h2>Impresora</h2>
           ${supported ? '' : '<div class="error-box" style="margin-bottom:12px">Este navegador no soporta Web Bluetooth. Usá Chrome en Android.</div>'}

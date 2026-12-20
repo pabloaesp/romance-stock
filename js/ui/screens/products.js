@@ -2,6 +2,7 @@
 import { formatMoney, isLowStock } from '../../logic.js';
 import { listProducts, getStockMap } from '../../db.js';
 import { esc, fold, initialShown, LIST_PAGE } from '../dom.js';
+import { scannerOffHtml } from '../scanner-codes.js';
 
 let lastQuery = '';
 
@@ -19,6 +20,7 @@ export async function render(main, ctx) {
     <section class="screen">
       <header class="screen-head">
         <h1>Productos</h1>
+        ${scannerOffHtml()}
         <a class="btn btn-primary btn-lg" href="#/product/new">+ Nueva prenda</a>
       </header>
       <div class="toolbar">

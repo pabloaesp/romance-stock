@@ -2,6 +2,7 @@
 import { normalizeBarcode, validateBarcode, validateProduct } from '../../logic.js';
 import { getProduct, listProducts, saveProduct, addMovement } from '../../db.js';
 import { esc, toast, feedback, parseIntInput } from '../dom.js';
+import { scannerOffHtml } from '../scanner-codes.js';
 
 const FIELDS = ['barcode', 'name', 'category', 'size', 'color', 'price', 'cost', 'minStock', 'initialStock'];
 
@@ -37,6 +38,7 @@ export async function render(main, ctx) {
     <section class="screen">
       <header class="screen-head">
         <h1>${isNew ? 'Nueva prenda' : 'Editar prenda'}</h1>
+        ${scannerOffHtml()}
       </header>
       <form class="card form-grid" id="pf" novalidate autocomplete="off">
         <div class="form-error" id="form-error" role="alert" hidden></div>

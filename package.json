@@ -5,7 +5,7 @@
   "type": "module",
   "description": "PWA de control de stock para Romance (tablet Samsung, escáner y impresora Bluetooth)",
   "scripts": {
-    "test": "node --test tests/",
+    "test": "node --test \"tests/*.test.mjs\"",
     "serve": "npx --yes http-server -c-1 -p 8080 ."
   }
 }

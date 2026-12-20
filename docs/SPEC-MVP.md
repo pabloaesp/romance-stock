@@ -29,7 +29,7 @@ js/escpos.js            generación de bytes ESC/POS, pura (HW agent)
 js/printer.js           Web Bluetooth (HW agent)
 js/scanner.js           captura de escáner HID (HW agent)
 tests/*.test.mjs        node --test (cada agente sus tests)
-package.json            "test": "node --test tests/"  (sin dependencias)
+package.json            X  (sin dependencias)
 ```
 Todos los módulos son ES modules (`export`), sin dependencias externas, sin bundler.
 Los módulos puros (`logic.js`, `escpos.js`) NO deben tocar `window`, `document` ni `indexedDB`, para poder testearlos en Node.
